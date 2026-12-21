@@ -216,10 +216,12 @@ def main():
         except (ValueError, KeyError):
             eski = {}
 
-    yeni = 0
+    yeni, okunan = 0, 0
     for tur in LISTELER:
         print(f"{tur}: liste okunuyor")
-        for oge in liste(tur, a.sayfa):
+        bulunan = liste(tur, a.sayfa)
+        okunan += len(bulunan)
+        for oge in bulunan:
             i = kimlik(oge["url"])
             if i in eski and not a.hepsi:
                 continue
@@ -237,10 +239,19 @@ def main():
                 print(f"  + {d['baslik'][:90]}")
             eski[i] = d
 
+    if not okunan:
+        sys.exit("artuklu.edu.tr'ye ulaşılamadı; dosya değiştirilmedi.")
     sinir = (bugun - dt.timedelta(days=SAKLA_GUN)).isoformat()
     ogeler = [x for x in eski.values() if max(x.get("bit") or "", x.get("goruldu") or "") >= sinir]
     ogeler.sort(key=lambda x: (x.get("goruldu", ""), x.get("bas", "")), reverse=True)
     DOSYA.parent.mkdir(exist_ok=True)
+    if DOSYA.exists():
+        try:
+            if json.loads(DOSYA.read_text("utf-8")).get("ogeler") == ogeler:
+                print(f"Değişiklik yok: dosyada {len(ogeler)} öğe.")
+                return
+        except ValueError:
+            pass
     DOSYA.write_text(json.dumps({
         "surum": 1, "kaynak": "artuklu.edu.tr", "tarih": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "ogeler": ogeler,
