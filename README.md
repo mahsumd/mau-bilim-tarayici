@@ -1,5 +1,7 @@
 # MAÜ Bilim tarayıcısı
 
+> **Önemli:** artuklu.edu.tr, GitHub'ın yurt dışındaki sunucularına yanıt vermiyor. Bu yüzden günlük tarama Türkiye'deki bir bilgisayarda çalışır: `tarayici.py`, `requirements.txt` ve `yerel/` klasöründeki dosyalar aynı klasöre konup `KUR.bat` bir kez çalıştırılır (yönetici izni gerekmez). Ayrıntı: `yerel/OKUBENI.txt`.
+
 Her gün sabah artuklu.edu.tr'deki **etkinlik**, **duyuru** ve **haber** sayfalarını tarar,
 bilimsel faaliyet olabilecekleri `veri/adaylar.json` dosyasına yazar.
 

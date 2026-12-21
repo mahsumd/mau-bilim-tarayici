@@ -206,7 +206,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sayfa", type=int, default=2, help="her listeden okunacak sayfa sayısı")
     ap.add_argument("--hepsi", action="store_true", help="daha önce görülenleri de yeniden oku")
+    ap.add_argument("--kayit", help="çıktıyı bu dosyaya yaz (zamanlanmış görev için)")
     a = ap.parse_args()
+    if a.kayit:
+        sys.stdout = sys.stderr = open(Path(__file__).parent / a.kayit, "w", encoding="utf-8")
+        print("Başladı:", dt.datetime.now().isoformat(timespec="seconds"))
     bugun = dt.date.today()
 
     eski = {}

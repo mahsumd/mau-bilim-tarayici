@@ -1,8 +1,12 @@
 name: artuklu.edu.tr taraması
 
 on:
-  schedule:
-    - cron: "17 3 * * *"   # her gün 06.17 (Türkiye saati)
+  # Günlük tarama şimdilik Türkiye'deki bilgisayarda (yerel/ klasörü) yapılıyor:
+  # artuklu.edu.tr GitHub'ın yurt dışındaki sunucularına yanıt vermiyor.
+  # O bilgisayar GitHub çalıştırıcısı olarak eklenirse KOSUCU değişkeni "self-hosted"
+  # yapılıp aşağıdaki iki satır geri açılabilir.
+  # schedule:
+  #   - cron: "47 6 * * *"   # her gün 09.47 (Türkiye saati)
   workflow_dispatch:
     inputs:
       sayfa:

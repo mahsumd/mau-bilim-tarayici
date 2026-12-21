@@ -1,0 +1,12 @@
+MAÜ Bilim tarayıcısı (bu bilgisayarda çalışır)
+
+Neden burada: artuklu.edu.tr yurt dışındaki sunuculara (GitHub dahil) yanıt vermiyor,
+bu yüzden tarama Türkiye'deki bu bilgisayardan yapılıyor.
+
+- Her gün 09.45'te kendiliğinden çalışır. Bilgisayar o saatte kapalıysa açılınca çalışır.
+- Sonuç: veri\adaylar.json  ->  MAÜ Bilim yönetim paneli > "Üniversite sitesinden gelenler" sayfasına yükleyin.
+- Son çalışmanın kaydı: son-calisma.txt
+- Hemen taramak için: simdi-tara.bat
+- Kaldırmak için: Görev Zamanlayıcı'da "MAU Bilim tarayici" görevini silin, bu klasörü silin.
+
+Kodun aslı: https://github.com/mahsumd/mau-bilim-tarayici
