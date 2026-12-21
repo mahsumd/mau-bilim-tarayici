@@ -1,0 +1,12 @@
+name: bağlantı denemesi
+on: workflow_dispatch
+jobs:
+  tani:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          getent hosts www.artuklu.edu.tr artuklu.edu.tr || true
+          for u in https://www.artuklu.edu.tr/etkinlikler http://www.artuklu.edu.tr/etkinlikler https://artuklu.edu.tr/etkinlikler https://www.artuklu.edu.tr/; do
+            echo "== $u"; curl -s -o /dev/null -m 25 -w "%{http_code} %{time_total}s %{remote_ip}\n" -A "Mozilla/5.0" "$u" || echo "olmadi ($?)"
+          done
+          curl -s -m 10 https://ipinfo.io/json | head -c 300 || true
