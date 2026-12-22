@@ -11,7 +11,11 @@ try {
   if (-not $py) { throw "Python bulunamadı." }
   $pyw = Join-Path (Split-Path $py) "pythonw.exe"; if (-not (Test-Path $pyw)) { $pyw = $py }
   "Python: $py" | Out-File $log -Append -Encoding utf8
-  & $py -m pip install --user --disable-pip-version-check -q -r (Join-Path $dir "requirements.txt") *>> $log
+  $ErrorActionPreference = "Continue"
+  & $py -m pip install --user --disable-pip-version-check --no-warn-script-location -q -r (Join-Path $dir "requirements.txt") 2>&1 | Out-File $log -Append -Encoding utf8
+  $ErrorActionPreference = "Stop"
+  & $py -c "import requests, bs4"
+  if ($LASTEXITCODE -ne 0) { throw "Python paketleri kurulamadı." }
   $eylem = New-ScheduledTaskAction -Execute $pyw -Argument "`"$dir\tarayici.py`" --sayfa 2 --kayit son-calisma.txt" -WorkingDirectory $dir
   $zaman = New-ScheduledTaskTrigger -Daily -At "09:45"
   $ayar = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
