@@ -109,17 +109,17 @@ def tarih_bul(metin, yil_ipucu):
         try:
             bas = dt.date(yil, ay, g1)
             bit = dt.date(yil, ay, int(g2)) if g2 else bas
-            return bas.isoformat(), bit.isoformat()
+            return bas.isoformat(), bit.isoformat(), not m[4]
         except ValueError:
             pass
     m = re.search(r"(\d{1,2})[./](\d{1,2})[./](\d{4})", k)
     if m:
         try:
             d = dt.date(int(m[3]), int(m[2]), int(m[1])).isoformat()
-            return d, d
+            return d, d, False
         except ValueError:
             pass
-    return "", ""
+    return "", "", False
 
 
 def yil_tahmini(bugun):
@@ -150,16 +150,16 @@ def detay(tur, oge, bugun):
     if zaman:
         z = temiz(zaman.get_text(" "))
         m = re.search(r"(\d{1,2})[:.](\d{2})", z)
-        saat = f"{int(m[1]):02d}:{m[2]}" if m else ""
+        saat = f"{int(m[1]):02d}:{m[2]}" if m and f"{m[1]}{m[2]}" not in ("000", "0000") else ""
     m = re.search(r"SAAT\s*:\s*(\d{1,2})[:.](\d{2})\s*,?\s*(.*)", oge["liste"], re.I)
     if m:
-        saat = saat or f"{int(m[1]):02d}:{m[2]}"
+        saat = saat or (f"{int(m[1]):02d}:{m[2]}" if int(m[1]) or int(m[2]) else "")
         yer = temiz(re.split(r"\s\d{1,2}\s+(?:" + AY_RE + r")\b|DETAYLAR", m[3], flags=re.I)[0])[:120]
 
     metin = " ".join(paragraflar)
-    bas, bit = tarih_bul(" ".join([baslik, metin[:1500]]), yil_tahmini(bugun))
+    bas, bit, tahmin = tarih_bul(" ".join([baslik, metin[:1500]]), yil_tahmini(bugun))
     if not bas and zaman:  # etkinlik sayfasındaki "3 / Haziran Perşembe" kutusu
-        bas, bit = tarih_bul(temiz(zaman.get_text(" ")), yil_tahmini(bugun))
+        bas, bit, tahmin = tarih_bul(temiz(zaman.get_text(" ")), yil_tahmini(bugun))
     if tur == "haber" and not bas:
         bas = bit = yayin
 
@@ -191,8 +191,40 @@ def detay(tur, oge, bugun):
         "kategori": kat, "bas": bas, "bit": bit or bas, "saat": saat, "yer": yer,
         "yayin": yayin, "gorsel": gorsel, "web": web,
         "ozet": " ".join(paragraflar[:2])[:600], "metin": paragraflar[:12],
-        "goruldu": bugun.isoformat(),
+        "goruldu": bugun.isoformat(), "yil_tahmin": tahmin,
     }
+
+
+def gorsel_no(x):
+    m = re.search(r"/(\d{6,})_", x.get("gorsel") or "")
+    return int(m[1]) if m else 0
+
+
+def yillari_duzelt(ogeler):
+    """Yılı yazılmamış etkinlik tarihlerinin yılını, afiş numarası en yakın olan ve yılı belli
+    etkinliklerden tahmin eder: etkinlik, duyurulduğu tarihten (yaklaşık) önce olamaz."""
+    belli = sorted((gorsel_no(x), dt.date.fromisoformat(x["bas"])) for x in ogeler
+                   if x["tur"] == "etkinlik" and x.get("bas") and not x.get("yil_tahmin") and gorsel_no(x))
+    if not belli:
+        return
+    for x in ogeler:
+        n = gorsel_no(x)
+        if x["tur"] != "etkinlik" or not x.get("yil_tahmin") or not x.get("bas") or not n:
+            continue
+        alt = [t for k, t in belli if k <= n]
+        ust = [t for k, t in belli if k >= n]
+        yakin = ([alt[-1]] if alt else []) + ([ust[0]] if ust else [])
+        tahmini = min(yakin) - dt.timedelta(days=45)
+        b, s = dt.date.fromisoformat(x["bas"]), dt.date.fromisoformat(x["bit"] or x["bas"])
+        gun = (s - b).days
+        for y in range(tahmini.year - 1, tahmini.year + 2):
+            try:
+                yb = b.replace(year=y)
+            except ValueError:
+                continue
+            if yb >= tahmini:
+                x["bas"], x["bit"] = yb.isoformat(), (yb + dt.timedelta(days=gun)).isoformat()
+                break
 
 
 def faaliyet_mi(tur, oge):
@@ -243,6 +275,7 @@ def main():
                 print(f"  + {d['baslik'][:90]}")
             eski[i] = d
 
+    yillari_duzelt(list(eski.values()))
     if not okunan:
         sys.exit("artuklu.edu.tr'ye ulaşılamadı; dosya değiştirilmedi.")
     sinir = (bugun - dt.timedelta(days=SAKLA_GUN)).isoformat()
